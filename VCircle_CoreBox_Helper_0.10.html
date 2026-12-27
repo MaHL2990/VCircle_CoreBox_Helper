@@ -335,7 +335,7 @@
         <li>「并列最优」按完全相同的指标计数，旋转/镜像后的摆法算不同解；下面的列表<b>只列严格并列最优的方案</b>，不会混进分数更低的次优解。</li>
         <li>自动解锁时<b>先保证角色放得下</b>（能放下的角色越多越好），再看加权得分。</li>
         <li>解锁必须<b>上下左右相连</b>，不能跨格解锁；自动解锁保证新解锁的格子与已解锁格连成一片，并给出<b>建议解锁顺序</b>。</li>
-        <li>自动解锁会枚举所有「连通的 K 格方案」并全部评估，保证全局最优；方案太多或预计超时会改用贪心 + 局部替换，并在结果里标明。</li>
+        <li>自动解锁使用连通枚举或按角色布局进行分支限界搜索。结果会标明是否已验证全局最优，超时则保留已找到的最好方案。</li>
         <li>勾选「启用芯盒专属规则」后按芯盒特效加权（关掉即退回纯几何基础算法）：<br>
           《合锋破阵》贴住角落角色的心得卡 <b id="rwCorner">0.6</b>；《三角进攻》贴住 ≥2 名角色的心得卡 <b id="rwK2">1.5</b>（PVE 只有 2 名角色时按一半 <b id="rwPrep">0.75</b> 预备加权）；<br>
           《区域骑士》恰好 2 名角色时特殊格上的心得卡 <b id="rwSp">0.5</b>，且每名踩中特殊格的角色 <b id="rwRole">0.8</b>（不按格数叠加）；<br>
@@ -983,9 +983,169 @@ const Solver = (function () {
     return Math.round(Math.max(0, Math.min(1, t)) * GUIDE_MICRO_MAX);
   }
 
-  /* 在现有已解锁格基础上再新解锁 K 格，挑得分最高的那 K 格。
-     枚举范围只限「新解锁格与原有已解锁格上下左右连成一片」的方案（游戏里不能跨格解锁）。
-     连通方案数在预算内时穷举（保证全局最优）；超过预算或超时才退化成贪心 + 局部替换。 */
+  /* 反向搜索：先定角色，再补格。每个节点有必开格和禁开格。
+     暂时忽略连通性，按原评分选最高收益的剩余格，得到这个节点的上界。
+     上界已连通即可收下；否则按一个孤立分量的边界分支，直到证明最优或超时。 */
+  function searchUnlock(o, seed, cmp, deadline, now, guided) {
+    const W = o.W, H = o.H, n = W * H, base = o.unlocked;
+    const full = new Uint8Array(n).fill(1);
+    const blocks = buildCandidates(W, H, full);
+    const neighbors = buildAdj(W, H, 4);
+    const adjList = o.adj === 8 ? buildAdj(W, H, 8) : neighbors;
+    const limit = o.cardLimit > 0 ? o.cardLimit : n;
+    const occ = new Int8Array(n).fill(-1);
+    const required = Uint8Array.from(base), banned = new Uint8Array(n);
+    const corner = new Uint8Array(o.B), hit = new Uint8Array(o.B);
+    const corners = [];
+    for (const block of blocks) {
+      block.isCorner = isCornerCand(block.r, block.c, W, H);
+      block.spHit = block.cells.some(i => o.special && o.special[i]);
+      if (block.isCorner) corners.push(block.cells);
+    }
+    let best = seed, nodes = 0, timedOut = false;
+
+    // 连通解若使用该分量内的格子，就必须至少经过一个边界格。
+    // 优先选择边界小的分量。若分量不含必开格，还要考虑整块都不选。
+    function cut(mask) {
+      const seen = new Uint8Array(n);
+      let choice = null;
+      for (let i = 0; i < n; i++) {
+        if (!mask[i] || seen[i]) continue;
+        const part = [i], edge = [];
+        let mandatory = false;
+        seen[i] = 1;
+        for (let t = 0; t < part.length; t++) {
+          const u = part[t];
+          if (required[u]) mandatory = true;
+          for (const v of neighbors[u]) {
+            if (mask[v]) {
+              if (!seen[v]) { seen[v] = 1; part.push(v); }
+            } else if (!banned[v] && !edge.includes(v)) edge.push(v);
+          }
+        }
+        const cost = edge.length + (mandatory ? 0 : 1);
+        if (!choice || cost < choice.cost) choice = { part, edge, mandatory, cost };
+      }
+      return choice;
+    }
+
+    function searchLayout(ctx, slots) {
+      // 复用 scoreLayout 的卡位贡献、角色加成和限卡排序，避免维护两套评分。
+      const scored = scoreLayout(ctx, occ, corner, hit);
+      const items = scored.picked;
+      const roleScore = scored.roleSpHits * ctx.w.roleSp;
+
+      function fill(fixed, left) {
+        const mask = fixed.slice();
+        const m = { big: ctx.b, wScore: roleScore, touch: 0, sumK: 0, sumK2: 0, small: 0 };
+        for (const it of items) {
+          if (banned[it.i]) continue;
+          if (!mask[it.i]) {
+            if (!left) continue;
+            mask[it.i] = 1;
+            left--;
+          }
+          if (m.small >= limit) continue;
+          m.small++;
+          m.wScore += it.c;
+          if (it.k) m.touch++;
+          m.sumK += it.k;
+          m.sumK2 += it.k * it.k;
+        }
+        if (left) return null;
+        return { mask, m, g: guided ? cornerGuide(mask, W, H) : 0,
+          micro: guided ? cornerMicro(mask, W, H) : 0 };
+      }
+
+      function upper(left) {
+        let high = fill(required, left);
+        if (!high || !guided || !left || high.g === 400) return high;
+        if (cmp({ m: high.m, g: 400, micro: GUIDE_MICRO_MAX }, best) <= 0) return null;
+        const initialGuide = high.g;
+        // 趋角引导也参与上界。按四角分别约束「至少占 t 格」。
+        // 同一个角内用高贡献格替代低贡献格，不会降低限卡后的得分。
+        for (const cells of corners) {
+          const fixed = required.slice();
+          let room = left;
+          for (const it of items) {
+            if (!room) break;
+            if (banned[it.i] || fixed[it.i] || !cells.includes(it.i)) continue;
+            fixed[it.i] = 1;
+            const alt = fill(fixed, --room);
+            if (alt && cmp(alt, high) > 0) high = alt;
+          }
+        }
+        // 未触及任何角落时，距离只取决于距角最近的那一格。
+        if (initialGuide < 0) {
+          const fixed = required.slice();
+          for (const it of items) {
+            if (banned[it.i] || fixed[it.i]) continue;
+            fixed[it.i] = 1;
+            if (cornerGuide(fixed, W, H) > initialGuide) {
+              const alt = fill(fixed, left - 1);
+              if (alt && cmp(alt, high) > 0) high = alt;
+            }
+            fixed[it.i] = 0;
+          }
+        }
+        return high;
+      }
+
+      function visit(left) {
+        if ((nodes & 63) === 0 && now() >= deadline) { timedOut = true; return; }
+        nodes++;
+        const high = upper(left);
+        if (!high || cmp(high, best) <= 0) return;
+        if (isConnected(high.mask, W, H)) { best = high; return; }
+        if (!left) return;
+        const { part, edge, mandatory } = cut(high.mask);
+        // 枚举解中第一个被选中的边界格，后续分支排除之前的格子。
+        for (const v of edge) {
+          if (!timedOut) {
+            required[v] = 1;
+            visit(left - 1);
+            required[v] = 0;
+          }
+          banned[v] = 1;
+        }
+        if (!mandatory && !timedOut) {
+          for (const v of part) banned[v] = 1;
+          visit(left);
+          for (const v of part) banned[v] = 0;
+        }
+        for (const v of edge) banned[v] = 0;
+      }
+      visit(slots);
+    }
+
+    // 角色数是第一排序项，某一人数找到可行解后不必再试更少人数。
+    for (let b = o.B; b >= best.m.big && !timedOut; b--) {
+      const ctx = {
+        n, unlocked: full, adjList, b, special: o.special, spNeedsTouch: o.spNeedsTouch,
+        cardLimit: n, wantPicked: true, wBonus: Math.round(o.mult * 1000) - W_NORMAL,
+        w: ruleWeights(o.ruleId, o.ruleOn, o.transition, b)
+      };
+      function place(start, id, left) {
+        if (id === b) { searchLayout(ctx, left); return; }
+        for (let j = start; j <= blocks.length - (b - id) && !timedOut; j++) {
+          const block = blocks[j];
+          if (block.cells.some(i => occ[i] >= 0)) continue;
+          let cost = 0;
+          for (const i of block.cells) if (!base[i]) cost++;
+          if (cost > left) continue;
+          corner[id] = block.isCorner;
+          hit[id] = block.spHit;
+          for (const i of block.cells) { occ[i] = id; required[i] = 1; }
+          place(j + 1, id + 1, left - cost);
+          for (const i of block.cells) { occ[i] = -1; required[i] = base[i]; }
+        }
+      }
+      place(0, 0, o.K);
+    }
+    return { best, nodes, timedOut };
+  }
+
+  /* 小 K 直接枚举。大 K 先保留原贪心 + 局部替换的结果，再反向搜索。 */
   function pickNewCells(o) {
     const W = o.W, H = o.H, n = W * H;
     const base = o.unlocked;              // 原有已解锁格，绝不改动
@@ -999,7 +1159,8 @@ const Solver = (function () {
     const ruleOn = !!o.ruleOn;
     const transition = !!o.transition;
     const maxCombos = o.maxCombos || o.exhaustiveLimit || 400000;
-    const innerBudget = o.innerBudget || 200000;
+    // 6×6 棋盘至多 964 种三人布局；内层不截断，防止低估候选分数。
+    const innerBudget = Math.max(965, o.innerBudget || 200000);
     const timeBudgetMs = o.timeBudgetMs || 6000;
     const now = (typeof performance !== 'undefined' && performance.now)
       ? function () { return performance.now(); } : function () { return Date.now(); };
@@ -1085,51 +1246,34 @@ const Solver = (function () {
       return x.g - y.g;
     };
 
-    const en = enumConnected(base, K, W, H, {
-      now: now, maxCombos: maxCombos, timeBudgetMs: Math.max(600, Math.round(timeBudgetMs * 0.4))
-    });
-
-    // 枚举完不等于评估得完：抽样估一下「每个方案评估一次要多久」，
-    // 预计总耗时超出预算就不硬跑穷举（半截穷举会偏向枚举顺序里的前几个方案），改走贪心。
-    let predictMs = 0;
-    if (en.complete && en.list.length) {
-      const sampleN = Math.min(en.list.length, 24);
-      // 整体计时一次再除以样本数：浏览器把 performance.now() 精度限制在 0.1ms（隐私模式下 1ms），
-      // 逐个样本计时会出现大量 0 和个别跳变，估算波动很大
-      const s0 = now();
-      for (let t = 0; t < sampleN; t++) {
-        const added = en.list[Math.floor(t * en.list.length / sampleN)];
-        const m = base.slice();
-        for (let j = 0; j < added.length; j++) m[added[j]] = 1;
-        evalMask(m);
+    const deadline = now() + timeBudgetMs;
+    let partial = null;
+    if (K <= 3 || K === locked.length) {
+      const en = enumConnected(base, K, W, H, { now, maxCombos, timeBudgetMs });
+      if (en.complete && en.list.length) {
+        let winner = null, cells = null, evals = 0;
+        for (const added of en.list) {
+          if ((evals & 31) === 0 && now() >= deadline) break;
+          const mask = base.slice();
+          for (const i of added) mask[i] = 1;
+          const candidate = evalCand(mask);
+          evals++;
+          if (!winner || cmpCand(candidate, winner) > 0) { winner = candidate; cells = added; }
+        }
+        if (winner) partial = { winner, cells };
+        if (evals === en.list.length) {
+          const mask = base.slice();
+          for (const i of cells) mask[i] = 1;
+          return {
+            mask, added: cells, order: orderOf(cells), method: 'exhaustive', timedOut: false,
+            evals, combos: evals, enumComplete: true, baseConnected: true, guided: useGuide,
+            guideMicro: useGuide ? GUIDE_MICRO_MAX : 0, base: evalMask(base), best: winner.m
+          };
+        }
       }
-      predictMs = ((now() - s0) / sampleN) * en.list.length;
     }
 
-    if (en.complete && en.list.length && predictMs <= timeBudgetMs) {
-      let bestC = null, bestAdded = null, evals = 0, timedOut = false;
-      const t1 = now();
-      for (let t = 0; t < en.list.length; t++) {
-        if ((t & 31) === 0 && t > 0 && now() - t1 > timeBudgetMs) { timedOut = true; break; }
-        const added = en.list[t];
-        const m = base.slice();
-        for (let j = 0; j < added.length; j++) m[added[j]] = 1;
-        const cc = evalCand(m);
-        evals++;
-        if (cc && (!bestC || cmpCand(cc, bestC) > 0)) { bestC = cc; bestAdded = added; }
-      }
-      const mask = base.slice();
-      if (bestAdded) for (let j = 0; j < bestAdded.length; j++) mask[bestAdded[j]] = 1;
-      return {
-        mask: mask, added: bestAdded || [], order: orderOf(bestAdded || []),
-        method: 'exhaustive', timedOut: timedOut, evals: evals, combos: en.list.length,
-        enumComplete: true, predictMs: predictMs, baseConnected: true, guided: useGuide,
-        guideMicro: useGuide ? GUIDE_MICRO_MAX : 0,
-        base: evalMask(base), best: bestC ? bestC.m : null
-      };
-    }
-
-    // 连通方案太多（或枚举超时）：贪心 + 局部替换，只在边界里挑，保证不跨格解锁
+    // 保留 0.10 的贪心 + 局部替换结果作为下界，即使超时也有完整可行解。
     const m = base.slice(), added = [];
     let evals = 0;
     for (let step = 0; step < K; step++) {
@@ -1171,11 +1315,22 @@ const Solver = (function () {
       }
     }
 
+    let seed = { mask: m, m: cur.m, g: cur.g, micro: cur.micro };
+    if (partial && cmpCand(partial.winner, cur) > 0) {
+      const mask = base.slice();
+      for (const i of partial.cells) mask[i] = 1;
+      seed = { mask, m: partial.winner.m, g: partial.winner.g, micro: partial.winner.micro };
+    }
+    const result = searchUnlock({
+      W, H, B, K, adj, cardLimit, special, mult, spNeedsTouch, ruleId, ruleOn, transition, unlocked: base
+    }, seed, cmpCand, deadline, now, useGuide);
+    const mask = result.best.mask;
+    const cells = mask === m ? added : locked.filter(i => mask[i]);
     return {
-      mask: m, added: added, order: orderOf(added), method: 'greedy', timedOut: false,
-      evals: evals, combos: en.list.length, enumComplete: en.complete, predictMs: predictMs,
+      mask, added: cells, order: orderOf(cells), method: 'branchBound', timedOut: result.timedOut,
+      evals: evals + result.nodes, nodes: result.nodes, enumComplete: !result.timedOut,
       baseConnected: true, guided: useGuide, guideMicro: useGuide ? GUIDE_MICRO_MAX : 0,
-      base: evalMask(base), best: cur ? cur.m : null
+      base: evalMask(base), best: evalMask(mask)
     };
   }
 
@@ -1903,17 +2058,14 @@ function parsePreset(p) {
     const pos = r.added.map(posOf).join(' ');
     const seq = (r.order || []).map(posOf).join(' → ');
     let how;
-    if (r.method === 'exhaustive' && !r.timedOut) {
-      how = '（连通方案 ' + r.combos + ' 种已全部枚举并评估，' +
-        (r.guided ? '在「得分 + 趋角微权重」下保证全局最优' : '保证全局最优') + '）';
-    } else if (r.method === 'exhaustive') {
-      how = '（连通方案 ' + r.combos + ' 种，评估到时间上限只算了 ' + r.evals + ' 种，不保证全局最优）';
-    } else if (r.enumComplete) {
-      how = '（连通方案 ' + r.combos + ' 种，全部评估预计要 ' + Math.max(1, Math.round(r.predictMs / 1000)) +
-        ' 秒，超出预算，改用贪心 + 局部替换，不保证全局最优；K 小一点可以穷举）';
+    if (r.method === 'exhaustive') {
+      how = '（已评估全部 ' + r.combos + ' 种连通方案，';
     } else {
-      how = '（连通方案超过 ' + r.combos + ' 种，枚举不完，改用贪心 + 局部替换，不保证全局最优；K 小一点可以穷举）';
+      how = '（角色布局分支限界搜索，检查了 ' + r.nodes + ' 个节点，';
     }
+    how += r.timedOut
+      ? '到达时间上限，已保留找到的最好方案，未证明全局最优）'
+      : (r.guided ? '在「得分 + 趋角微权重」下已验证全局最优）' : '按当前评分已验证全局最优）');
     setAutoNote('新解锁 ' + r.added.length + ' 格 ' + pos + '：可放角色 <b>' +
       (r.base ? r.base.big : 0) + ' → ' + (r.best ? r.best.big : 0) + '</b> 名，加权得分 <b>' + b0 + ' → ' + b1 +
       '</b>。新解锁的格子与已解锁格上下左右相连。' +
@@ -1923,7 +2075,7 @@ function parsePreset(p) {
           fmtW(r.guideMicro || Solver.GUIDE_MICRO_MAX) +
           ' 分时优先靠向角落，不会为它牺牲明显更高的得分；K 很小（1~2 格）时通常仍会先吃身边的特殊格，想直接规划到角落建议把 K 设为 4~6。'
         : '') + how,
-      !(r.method === 'exhaustive' && !r.timedOut));
+      r.timedOut);
     solveNow();
   }
 
