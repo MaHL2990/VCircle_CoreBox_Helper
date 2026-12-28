@@ -1,8 +1,31 @@
 <!DOCTYPE html>
+<!--
+MIT License
+
+Copyright (c) 2026 Kira-Queen7
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>虚环 · 芯盒辅助</title>
+<title>虚环 · 芯盒辅助与心得卡库 B1.1</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
@@ -236,6 +259,143 @@
     border-radius: 3px; padding: 6px 12px; font: inherit; cursor: pointer; text-decoration: none;
   }
   .modal .modal-btns a.act:hover { border-color: var(--green); color: #fff; }
+#nbOpen { margin-left:auto; display:inline-flex; align-items:center; gap:8px; border-color:#9683dc; }
+#nbOpen span, #nbTotal { font-size:12px; font-weight:600; background:#464058; border-radius:4px; padding:1px 7px; color:#dfd7ff; }
+body.nb-active > header, body.nb-active > main, body.nb-active > footer, #notebook [hidden] { display:none !important; }
+#notebook { max-width:1240px; margin:0 auto; color-scheme:dark; --muted:#bcbfc9; --accent:#c2aeff; --base:#292a30; }
+#notebook h1 { margin:0 0 5px; font-size:23px; display:flex; align-items:center; gap:10px; }
+#notebook h2 { margin:0; font-size:15px; }
+#notebook button, #notebook input, #notebook textarea, #notebook select {
+  appearance:auto; min-width:0; max-width:100%; width:100%; font:inherit; font-size:14px; line-height:1.4;
+  background:var(--base); color:#f7f7fc; border:1px solid #565861; border-radius:6px; padding:8px 10px; min-height:38px;
+}
+#notebook button { width:auto; cursor:pointer; padding:7px 12px; white-space:normal; }
+#notebook button:hover:not(:disabled) { border-color:var(--accent); background:#464155; }
+#notebook :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#notebook button:disabled { opacity:.48; cursor:default; }
+#notebook button.nb-save { background:var(--green); color:#152218; font-weight:700; border-color:var(--green); margin-left:auto; padding-inline:24px; }
+#notebook button.nb-save:hover { background:#c0ffad; }
+#notebook .nb-del { color:#ffadba; border-color:transparent; background:none; padding-inline:7px; }
+#notebook textarea { min-height:64px; resize:vertical; }
+#notebook small,.nb-muted,#notebook label > span { font-size:13px; color:var(--muted); }
+#notebook #nbStatus { color:var(--green); overflow-wrap:anywhere; }
+#notebook #nbStatus.error, #nbWarning { color:#ffc0b7; }
+#nbWarning { border:1px solid #875b59; background:#463435; margin:0 0 14px; padding:10px; border-radius:5px; }
+.nb-actions,.nb-bar,.nb-title,.nb-foot,.nb-fields,.nb-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.nb-bar,.nb-title,.nb-left > .nb-actions { justify-content:space-between; }
+.nb-bar { padding:6px 0 17px; gap:16px; }
+.nb-grid { display:grid; grid-template-columns:280px minmax(0,1fr); gap:18px; align-items:start; }
+.nb-grid > * { min-width:0; background:#35363d; border:1px solid #50515a; border-radius:10px; padding:18px; }
+.nb-left { position:sticky; top:10px; }
+#nbFind { margin:15px 0 10px; }
+#nbList { display:grid; gap:6px; grid-template-columns:minmax(0,1fr); max-height:55vh; overflow:auto; }
+#nbList button { width:100%; display:grid; text-align:left; gap:3px; overflow-wrap:anywhere; }
+#nbList button[aria-current="true"] { background:#453e5b; border-color:#a48bff; }
+#nbList .nb-empty { text-align:center; padding:24px 4px; line-height:1.9; }
+.nb-tip { margin-top:16px; border-top:1px solid #53545e; padding-top:12px; }
+.nb-fields { align-items:end; gap:9px; margin:10px 0; }
+#notebook label { margin:0; min-width:0; flex:1 1 108px; display:flex; flex-flow:column; align-items:stretch; gap:4px; }
+#notebook label.nb-wide { flex:2 1 190px; }
+#notebook label.nb-full { flex:1 0 100%; }
+#notebook label.nb-num { flex:1 1 79px; max-width:150px; }
+#nbBasics { margin:12px 0 20px; border-bottom:1px solid var(--line); padding-bottom:10px; }
+#nbTemplates { margin:12px 0; }
+#nbTemplates button { color:#ded4ff; font-size:13px; min-height:33px; }
+.nb-rule { margin:14px 0; border:1px solid #545662; background:#303137; border-radius:8px; padding:12px; }
+.nb-rule strong,.nb-preview b { color:var(--yellow); }
+.nb-group { border-left:3px solid #a68af4; margin-top:10px; padding:9px 10px; background:#3b3b46; border-radius:0 5px 5px 0; }
+.nb-group .nb-group { border-color:#78badc; background:#323640; }
+.nb-group .nb-actions { margin-top:10px; }
+#notebook .nb-row select { width:auto; color:#e3d9ff; }
+#notebook .nb-row { gap:7px; }
+.nb-cond { border-top:1px solid #535463; padding-top:9px; }
+#notebook .nb-mini { margin-left:auto; font-size:13px; min-height:32px; }
+.nb-effect { border-left:3px solid var(--green); padding-left:10px; margin:13px 0 0; }
+.nb-effect > b { color:var(--green); }
+.nb-preview { background:#27282d; padding:14px; margin:16px 0; border-radius:7px; overflow-wrap:anywhere; line-height:1.75; }
+#nbPreview > div { padding-top:6px; }
+.nb-foot { position:sticky; bottom:0; z-index:2; padding:12px 0; margin-bottom:-9px; background:#35363d; border-top:1px solid #51525c; }
+@media (max-width:850px) {
+ .nb-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .nb-left { position:static; }
+ #nbList { max-height:156px; }
+ .nb-grid > * { padding:13px; }
+ #notebook input,#notebook select,#notebook textarea { font-size:16px; }
+}
+@media (max-width:540px) {
+ body.nb-active { padding:10px 9px 24px; }
+ #nbOpen { margin-left:0; }
+ #notebook .nb-rule { padding:9px; }
+ #notebook .nb-group { padding:8px; }
+ #notebook .nb-fields { gap:7px; }
+ #notebook .nb-cond label.nb-wide { flex-basis:100%; }
+ #notebook .nb-foot { gap:4px; }
+ #notebook .nb-foot button { padding:8px; }
+ #notebook .nb-bar button { padding-inline:9px; }
+}
+
+.nb-help { margin-top:10px; font-size:13px; color:var(--muted); }
+.nb-help summary { cursor:pointer; color:var(--accent); }
+.nb-help p { margin:8px 0; }
+#notebook input::placeholder, #notebook textarea::placeholder { color:#a5a6b2; }
+#notebook .nb-pred { flex:1 0 100%; background:#292a316e; border-radius:7px; padding:5px 10px 9px; }
+#notebook .nb-explain { display:block; margin:8px 0 0 12px; }
+#notebook .nb-line-preview { font-size:13px; line-height:1.65; color:#dce3ec; padding:9px 11px; margin-top:12px; background:#282930; border-radius:5px; overflow-wrap:anywhere; }
+#notebook .nb-quick { margin:0; flex-flow:row wrap; align-self:end; }
+#notebook .nb-quick button { font-size:12px; padding:5px 8px; min-height:36px; color:#d5f1ff; border-color:#587288; }
+#notebook .nb-guide { margin:0 0 12px; }
+#notebook .nb-help p b { color:var(--green); }
+#notebook .nb-group .nb-group .nb-group { background:#3d3c43; border-color:#e3b85b; }
+#notebook .nb-pred .nb-fields { margin-top:3px; }
+#notebook .nb-row select { max-width:100%; }
+@media(max-width:540px) {
+ #notebook .nb-group .nb-group { padding-right:3px; }
+ #notebook .nb-pred { padding-inline:6px; }
+ #notebook .nb-fields label { flex-basis:115px; }
+ #notebook .nb-fields label.nb-wide { flex-basis:100%; }
+ #notebook .nb-quick { width:100%; }
+}
+
+@media(max-width:540px) {
+  #notebook .nb-foot { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #notebook .nb-foot button { margin:0; width:100%; }
+}
+
+#nbTrial { border:1px solid #595664; border-radius:8px; background:#2d2e34; margin:12px 0; padding:12px; }
+#nbTrial summary { color:#d0bfff; font-weight:600; cursor:pointer; }
+#nbTrial .nt-options { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
+#nbTrial .nt-options select { width:auto; }
+#nbTrial .nt-options label { flex:1 0 auto; flex-direction:row; align-items:center; justify-content:flex-start; }
+#nbTrial .nt-options input { width:17px; min-height:0; }
+#nbTrial .nt-layout { display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px; }
+#nbTrial .nt-grid { width:100%; flex:1 1 268px; max-width:324px; margin:auto; display:grid; gap:3px; grid-template-columns:repeat(6,minmax(0,1fr)); }
+#nbTrial button.nt-square { width:100%; min-width:0; display:grid; place-content:center; grid-template-columns:minmax(0,1fr); aspect-ratio:1; min-height:0; padding:1px; border:1px solid #555761; background:#383940; font-size:12px; line-height:1.2; }
+#nbTrial .nt-square span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#nbTrial .nt-square.nt-card { background:#495166; }
+#nbTrial .nt-layout .nt-r0 { background:#654ca1; }
+#nbTrial .nt-layout .nt-r1 { background:#306591; }
+#nbTrial .nt-layout .nt-r2 { background:#964672; }
+#nbTrial .nt-square.nt-self { background:#514925; color:#ffe867; border-color:#f8da50; font-weight:bold; }
+#nbTrial .nt-square.nt-plus { box-shadow:inset 0 0 0 1px var(--green); }
+#nbTrial .nt-square b, #nbTrial .nt-hit { color:var(--green); }
+#nbTrial .nt-square:hover { border-color:white; }
+#nbTrial .nt-side { flex:1 1 250px; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+#nbTrial .nt-side button { padding-inline:9px; }
+#nbTrial button[aria-pressed=true] { background:#50446c; border-color:#b698ff; }
+#nbTrial .nt-line { display:grid; grid-template-columns:32px repeat(3,minmax(0,1fr)); gap:6px; margin:4px 0; text-align:center; align-items:center; }
+#nbTrial .nt-line b { border-radius:5px; line-height:32px; }
+#nbTrial .nt-line input { text-align:center; padding-inline:3px; }
+#nbTrial .nt-line input[aria-invalid=true] { border-color:var(--warn); }
+#nbTrial .nt-out { font-size:13px; margin-top:14px; border-top:1px solid #54545e; padding-top:10px; overflow-wrap:anywhere; line-height:1.8; }
+#nbTrial .nt-miss { color:var(--muted); }
+#nbTrial .nt-warn, #nbTrial .nt-unknown { color:#ffc09b; }
+
+#nbTrial .nt-result { padding:7px 0; border-top:1px solid #484951; }
+#nbTrial .nt-result:first-of-type { margin-top:8px; }
+#nbTrial .nt-result small { display:block; line-height:1.6; font-size:12px; }
+#nbTrial .nt-layout .nt-grid { min-width:0; }
+#notebook .nb-quick button:hover { color:white; }
+#notebook .nb-cond .nb-quick { gap:5px; }
 </style>
 </head>
 <body>
@@ -247,7 +407,56 @@
     <button data-mode="pvp">时空杯 · PVP</button>
   </div>
   <span id="modeNote" class="hint" style="margin:0"></span>
+  <button type="button" class="act" id="nbOpen" aria-controls="notebook">心得卡库 <span id="nbCount">0</span></button>
 </header>
+<section id="notebook" hidden aria-label="心得卡库">
+  <div class="nb-bar">
+    <div><h1>心得卡库 <span id="nbTotal"></span></h1>
+      <div class="nb-muted">B1.1　·　本地录入与单卡试算，主棋盘评分保持不变。</div></div>
+    <div class="nb-actions">
+      <button type="button" id="nbImport">导入 JSON</button>
+      <input id="nbFile" type="file" accept="application/json,.json" hidden>
+      <button type="button" id="nbExport" title="导出全部已保存卡片，不受搜索条件影响">导出全部 JSON</button>
+      <button type="button" id="nbBack">返回棋盘 →</button>
+    </div>
+  </div>
+  <div id="nbWarning" role="alert" hidden></div>
+  <div class="nb-grid">
+    <div class="nb-left">
+      <div class="nb-actions"><h2>我的卡片</h2><button id="nbNew" type="button">＋ 新增卡片</button></div>
+      <input id="nbFind" type="search" aria-label="查找卡片" placeholder="搜索卡名、类型或规则">
+      <div id="nbList"></div>
+      <div class="nb-muted nb-tip">存档跟随当前浏览器。换文件、换设备或清理缓存前请导出备份。导入时保留已有卡片。</div>
+    </div>
+    <form id="nbEditor" novalidate>
+      <div class="nb-title"><h2 id="nbHeading">新卡片</h2><small id="nbStatus" role="status"></small></div>
+      <div id="nbBasics"></div>
+      <datalist id="nbTypes"></datalist>
+      <div class="nb-title"><h2>加星规则</h2><small>每条规则单独记录</small></div>
+      <details class="nb-help">
+        <summary>怎样组合多个条件？</summary>
+        <p><b>行列计数</b>　「同行或同列」合并去重，行、列分别有数量要求时用「行列分别判定」。统计时和加星时可分别选择是否包含本卡。</p>
+        <p><b>角色属性</b>　选「最高值 ≥」表示有人达标，「最低值 ≥」表示所有相邻角色达标。要判断同一个人是否同时达标，选「达标人数」再加属性。没有相邻角色时属性条件不成立。</p>
+        <p><b>成长效果</b>　每满 10 加 1★ 时，若相邻角色的逻辑分别为 16、14，按人分别取整得 2★，相加后取整得 3★。「首次触发值」留空时按第一个 10 开始计数。</p>
+        <p><b>效果叠加</b>　同一个加星效果只建一条规则。需要同时满足的条件选「全部满足」，几种情况任选一种选「任一满足」。用「＋ 条件组」把条件括起来。</p>
+        <p>例如，触发条件为「相邻两人，或同时满足逻辑达标和位于特殊格」。外层选「任一满足」，第一项选相邻角色数 ≥ 2，再添加一组「全部满足」，放入属性与格子条件。</p>
+        <p>两项效果能分别加星时，分成两条规则。整行同类默认只看心得卡，如需占满 6 格，再加一项「同一行卡片数 ＝ 6」。</p>
+      </details>
+      <div id="nbTemplates" class="nb-actions"></div>
+      <p class="nb-muted nb-guide">选模板后可改动全部选项。「有 / 没有」是数量比较的快捷设置。效果不明时可先存游戏原文。</p>
+      <div id="nbRules"></div>
+      <section class="nb-preview" aria-label="规则预览"><b>规则预览</b><div id="nbPreview"></div></section>
+      <details id="nbTrial"><summary>试算这张卡的规则 · 6×6 棋盘</summary><div id="nbTrialBody"></div></details>
+      <div class="nb-foot">
+        <button type="button" class="nb-del" id="nbDelete">删除卡片</button>
+        <button type="button" id="nbCopy">复制为新卡</button>
+        <button type="button" id="nbExportOne" title="按当前编辑内容导出一张卡，不改动本地存档">导出本卡 JSON</button>
+        <button type="submit" class="nb-save">保存卡片</button>
+      </div>
+    </form>
+  </div>
+</section>
+
 
 <main>
   <aside>
@@ -2162,6 +2371,816 @@ function parsePreset(p) {
   initRuleLabels();
   readParams();
   setMode(st.mode);
+})();
+</script>
+<script id="local-cards">
+// 心得卡库独立于 Solver。只存可移植的声明式数据，不执行导入的文本。
+(function () {
+  'use strict';
+  const OLD_KEY = 'vcircle.corebox.local.cards.v1';
+  const KEY = 'vcircle.corebox.local.cards.v2';
+  const FORMAT = 'vcircle.cards';
+  const modes = { all:'全部满足（且）', any:'任一满足（或）', none:'全部不满足（非）', one:'恰好满足一项' };
+  const ops = { gte:'≥', eq:'＝', lte:'≤', gt:'＞', lt:'＜', ne:'≠' };
+  const metrics = { near:'相邻角色数', stat:'相邻角色属性', qualify:'符合属性的相邻人数', cards:'范围内卡片数', roles:'上场角色数' };
+  const kinds = { ...metrics, uniform:'全是指定类型', special:'所在格子', text:'其他条件（原文）' };
+  const scopes = { row:'同一行', column:'同一列', cross:'同行或同列（合并）', diagonal:'两条对角线', nearby:'相邻位置', board:'全棋盘' };
+  const targets = { self:'本卡', ...scopes };
+  const filters = { all:'全部类型', same:'与本卡同类型', type:'指定类型', other:'与本卡不同类型', oneOf:'属于以下任一类型', exclude:'排除以下类型' };
+  const typeField = o => ['type','oneOf','exclude'].includes(o.filter);
+  const attrModes = {all:'同时达标',any:'任一达标'};
+  const statTest = () => ({attribute:'logic',op:'gte',value:null});
+  const include = { yes:'包含本卡', no:'不含本卡' };
+  const attributes = { will:'意志', logic:'逻辑', perception:'感知' };
+  const aggregates = { max:'最高值', min:'最低值', sum:'合计值', each:'每位角色分别计算' };
+  const directions = { inherit:'跟随棋盘', four:'上下左右', eight:'含斜角' };
+  const gains = { fixed:'固定加星', steps:'每满一定数值加星' };
+  const cells = { special:'特殊格', normal:'普通格' };
+  const defaultRange = (scope, filter='all') => ({scope, filter, type:'', includeSelf:'yes', direction:'inherit'});
+  function metric(kind) {
+    if (kind === 'qualify') return {kind,direction:'inherit',mode:'all',tests:[statTest()]};
+    if (kind === 'near') return {kind,direction:'inherit'};
+    if (kind === 'stat') return {kind,direction:'inherit',attribute:'logic',aggregate:'max'};
+    if (kind === 'cards' || kind === 'uniform') return {kind,...defaultRange('row',kind==='uniform'?'same':'all')};
+    if (kind === 'special') return {kind,cell:'special'};
+    if (kind === 'text') return {kind,text:''};
+    return {kind};
+  }
+  const condition = (kind='near', op='gte', value=1) =>
+    Object.hasOwn(metrics,kind) ? {...metric(kind),op,value} : metric(kind);
+  const group = (...children) => ({kind:'group',mode:'all',children});
+  const templateNames = {
+    basic:'自定义条件', pair:'双贴合', has:'有指定卡', lacks:'无指定卡', count:'指定卡数量',
+    gate:'属性达标', qualified:'达标人数', scale:'属性成长', row:'整行同类',
+    column:'同列群体', global:'全盘加星', both:'行列分别判定', always:'无条件'
+  };
+  function cardsWhere(scope,op,value){
+    return {...condition('cards',op,value),scope,filter:'type',includeSelf:'no'};
+  }
+  function newRule(key) {
+    const r={ when:group(condition()), target:defaultRange('self'), gain:{mode:'fixed',stars:null} };
+    switch (key) {
+      case 'has':r.when=group(cardsWhere('row','gte',1));break;
+      case 'lacks':r.when=group(cardsWhere('column','eq',0));break;
+      case 'count':r.when=group(cardsWhere('cross','eq',null));break;
+      case 'both':r.when=group(cardsWhere('row','gte',1),cardsWhere('column','gte',1));break;
+      case 'qualified':r.when=group(condition('qualify'));break;
+      case 'global':r.when=group(condition('stat','gte',null));r.target=defaultRange('board');break;
+      case 'pair': r.when=group(condition('near','gte',2)); break;
+      case 'gate': r.when=group(condition('stat','gte',null)); break;
+      case 'scale':
+        r.gain={mode:'steps',stars:null,by:metric('stat'),step:null,cap:null};
+        break;
+      case 'row': r.when=group(condition('uniform')); break;
+      case 'column':
+        r.when=group({...condition('cards','eq',null),scope:'column'});
+        r.target=defaultRange('column');
+        break;
+      case 'always': r.when=null; break;
+    }
+    return r;
+  }
+  function uid() {
+    return window.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  }
+  const blank = () => ({id:uid(),name:'',type:'',baseStars:null,notes:'',rules:[]});
+  const copy = value => JSON.parse(JSON.stringify(value));
+  function check(ok,message) { if (!ok) throw new Error(message); }
+  function shape(obj,keys) {
+    check(obj && typeof obj==='object' && !Array.isArray(obj) &&
+      Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)), '字段缺失或存在未知字段');
+  }
+  function choice(value,values) {
+    check(typeof value==='string' && Object.hasOwn(values,value),'选项无效');
+  }
+  function str(v,max,required=false) {
+    check(typeof v==='string' && v.length<=max && (!required || v.trim()),'请填写文字并检查长度');
+  }
+  function number(v,label,min=0) {
+    check(Number.isSafeInteger(v) && v>=min && v<=999999999,label+'须为 '+min+' 至 999999999 之间的整数');
+  }
+  function rangeCheck(o,target=false) {
+    choice(o.scope,target?targets:scopes);
+    choice(o.filter,filters);
+    choice(o.includeSelf,include);
+    choice(o.direction,directions);
+    str(o.type,60);
+    if(o.scope!=='self' && typeField(o)){
+      check(o.type.trim(),'请填写指定类型');
+      if(o.filter!=='type')check(o.type.split(/[,，、]/).every(t=>t.trim()),'请用逗号分隔多个类型，并移除空项');
+    }
+    if (o.kind==='uniform') check(o.filter!=='all','请指定要匹配的类型');
+  }
+  function checkLeaf(c,measure=false) {
+    choice(c?.kind,measure?metrics:kinds);
+    const fields=['kind'];
+    if (['near','stat','qualify'].includes(c.kind)) {fields.push('direction');choice(c.direction,directions);}
+    if (c.kind==='qualify') {
+      fields.push('mode','tests');choice(c.mode,attrModes);
+      check(Array.isArray(c.tests) && c.tests.length && c.tests.length<=9,'每名角色需设置 1 至 9 个属性条件');
+      for(const test of c.tests){
+        shape(test,['attribute','op','value']);
+        choice(test.attribute,attributes);choice(test.op,ops);number(test.value,'属性阈值');
+      }
+    }
+    if (c.kind==='stat') {
+      fields.push('aggregate','attribute');
+      choice(c.attribute,attributes);choice(c.aggregate,aggregates);
+      check(measure || c.aggregate!=='each','条件须选最高、最低或合计值');
+    }
+    if (c.kind==='cards'||c.kind==='uniform') {
+      fields.push(...Object.keys(defaultRange('row')));rangeCheck(c);
+    }
+    if (c.kind==='special') {fields.push('cell');choice(c.cell,cells);}
+    if (c.kind==='text') {fields.push('text');str(c.text,600,true);}
+    if (!measure && Object.hasOwn(metrics,c.kind)) {
+      fields.push('op','value');choice(c.op,ops);number(c.value,'比较值');
+    }
+    shape(c,fields);
+  }
+  function checkGroup(g,depth=0) {
+    shape(g,['kind','mode','children']);choice(g.mode,modes);
+    check(g.kind==='group' && depth<=2 && Array.isArray(g.children) && g.children.length>0 && g.children.length<=20,'条件组须有 1 至 20 项，最多嵌套三层');
+    for (const c of g.children) {
+      if(c?.kind==='group') checkGroup(c,depth+1);
+      else checkLeaf(c);
+    }
+  }
+  function validate(c) {
+    shape(c,['id','name','type','baseStars','notes','rules']);
+    str(c.id,96,true);str(c.name,90,true);str(c.type,60);str(c.notes,3000);
+    if (c.baseStars!==null) number(c.baseStars,'初始星数');
+    check(Array.isArray(c.rules) && c.rules.length<=50,'每张卡最多 50 条规则');
+    c.rules.forEach((r,i)=>{
+      try {
+        shape(r,['when','target','gain']);
+        if (r.when!==null) checkGroup(r.when);
+        shape(r.target,Object.keys(defaultRange('self')));rangeCheck(r.target,true);
+        const a=r.gain;choice(a?.mode,gains);
+        number(a.stars,'每次加星数',1);
+        if (a.mode==='fixed') shape(a,['mode','stars']);
+        else {
+          const keys=['mode','stars','by','step','cap'];
+          if(Object.hasOwn(a,'start')){
+            keys.push('start');if(a.start!==null)number(a.start,'首次触发值',1);
+          }
+          shape(a,keys);
+          checkLeaf(a.by,true);number(a.step,'每满数值',1);
+          if(a.cap!==null) number(a.cap,'触发次数上限',1);
+        }
+      } catch(e) {throw new Error('规则 '+(i+1)+' · '+e.message);}
+    });
+    return c;
+  }
+  const encode = list => JSON.stringify({format:FORMAT,version:2,cards:list});
+  function decode(raw) {
+    const data=JSON.parse(raw);
+    check(data?.format===FORMAT && [1,2].includes(data.version) && Array.isArray(data.cards),'请选择 B1 或 B1.1 导出的 JSON 卡库');
+    const ids=new Set();
+    data.cards.forEach((c,i)=>{
+      try { validate(c);check(!ids.has(c.id),'存档内卡片编号重复');ids.add(c.id); }
+      catch(e) {throw new Error('第 '+(i+1)+' 张卡 · '+e.message);}
+    });
+    return data.cards;
+  }
+
+  // 显示语句从数据生成，导入或编辑后的括号和实际分组保持一致。
+  const n = value => value ?? '？';
+  const directionOf = o => o.direction==='inherit'?'': '（'+directions[o.direction]+'）';
+  function rangeText(o) {
+    if(o.scope==='self')return '本卡';
+    const scope=scopes[o.scope]+(o.scope==='nearby'?directionOf(o):'（'+include[o.includeSelf]+'）');
+    const types='「'+(o.type.trim()||'待填类型')+'」';
+    const which={all:'全部',same:'与本卡同类型',other:'与本卡不同类型',type:types,
+      oneOf:types+'中任一类型',exclude:'除'+types+'以外类型'}[o.filter];
+    if(o.kind==='uniform')return scope+'至少有一张卡，且全部为'+which;
+    return scope+(o.filter==='all'?'':which+'的')+'心得卡';
+  }
+  function describeMetric(o) {
+    if(o.kind==='qualify'){
+      const req=o.tests.map(t=>attributes[t.attribute]+ops[t.op]+n(t.value)).join(o.mode==='all'?' 且 ':' 或 ');
+      return '相邻角色'+directionOf(o)+'中满足「'+req+'」的人数';
+    }
+    if(o.kind==='stat')return '相邻角色'+directionOf(o)+'的'+attributes[o.attribute]+'（'+aggregates[o.aggregate]+'）';
+    if(o.kind==='near')return metrics.near+directionOf(o);
+    if(o.kind==='cards')return rangeText(o)+'数量';
+    return metrics[o.kind];
+  }
+  function describeCondition(c) {
+    if(c.kind==='group'){
+      if (!c.children.length) return '待添加条件';
+      const terms=c.children.map(describeCondition);
+      if(c.mode==='none'||c.mode==='one')return modes[c.mode]+'（'+terms.join('；')+'）';
+      const text=terms.join(c.mode==='all'?' 且 ':' 或 ');
+      return c.children.length>1?'（'+text+'）':text;
+    }
+    if(c.kind==='text')return '原文「'+(c.text||'待填写')+'」';
+    if(c.kind==='special')return '本卡位于'+cells[c.cell];
+    if(c.kind==='uniform')return rangeText(c);
+    if(c.kind==='cards'&&((c.op==='eq'&&c.value===0)||(c.op==='gte'&&c.value===1))){
+      return rangeText(c)+(c.value===0?'为 0 张（没有）':'至少有 1 张');
+    }
+    return describeMetric(c)+' '+ops[c.op]+' '+n(c.value);
+  }
+  function sentence(r) {
+    const a=r.gain;
+    const step=a.mode==='steps'? '按'+describeMetric(a.by)+
+      (a.start==null?'每满 '+n(a.step):'达到 '+a.start+' 后首次触发，之后每增加 '+n(a.step))+'，':'';
+    const cap=a.mode==='steps' && a.cap!==null?'（合计最多 '+a.cap+' 次）':'';
+    return (r.when?'若'+describeCondition(r.when):'无条件')+'，'+step+rangeText(r.target)+
+      (r.target.scope==='self'?'':'各')+'增加 '+n(a.stars)+'★'+cap+'。';
+  }
+
+  const $ = id=>document.getElementById(id);
+  const status=$('nbStatus'), editor=$('nbEditor'), warning=$('nbWarning');
+  let cards=[],draft=blank(),dirty=false,last=null,volatile=false;
+  function warn(message) { warning.textContent=message;warning.hidden=!message; }
+  function say(message='',error=false) {
+    status.textContent=message; status.classList.toggle('error',error);
+    if(error) status.scrollIntoView({block:'center'});
+  }
+  try {
+    last=localStorage.getItem(KEY);
+    const previous=last===null?localStorage.getItem(OLD_KEY):null;
+    if(last!==null)cards=decode(last);
+    else if(previous!==null){
+      cards=decode(previous);
+      if(cards.length)warn('已载入本浏览器的 B1 卡库。首次保存后使用新版独立存档，原卡库保持不变。');
+    }
+  } catch(e) {
+    volatile=true;
+    warn('本地存储无法读取。当前使用临时卡库，原存档不受影响。请在关闭页面前导出 JSON。');
+  }
+  function commit(list) {
+    const encoded=encode(list);
+    if(!volatile) {
+      try {
+        if (localStorage.getItem(KEY)!==last) {
+          warn('其他页面已更新卡库。为避免覆盖，已停止写入。请先备份本页已保存的卡片，另行保留未保存的修改，再刷新后导入。');
+          warning.scrollIntoView({block:'center'});
+          return false;
+        }
+        localStorage.setItem(KEY,encoded);
+        last=encoded;warn('');
+      } catch(e) {
+        if(!confirm('浏览器未能保存到本地。要先存到本页内存并稍后导出 JSON 吗？'))return false;
+        volatile=true;
+        warn('临时存储中。关闭或刷新前请导出 JSON，否则这次修改会丢失。');
+      }
+    }
+    cards=list;
+    return true;
+  }
+  function el(tag,cls='',text) {
+    const x=document.createElement(tag);
+    if(cls)x.className=cls;
+    if(text!==undefined)x.textContent=text;
+    return x;
+  }
+  const box=(cls,...children)=>{const x=el('div',cls);x.append(...children);return x;};
+  function button(label,fn,cls='') {
+    const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;
+  }
+  function preview() {
+    const out=$('nbPreview');
+    out.replaceChildren();
+    draft.rules.forEach((r,i)=>out.append(el('div','',(i+1)+'. '+sentence(r))));
+    $('nbRules').querySelectorAll('.nb-line-preview').forEach((line,i)=>{line.textContent=sentence(draft.rules[i]);});
+    refreshTrial();
+    if(!draft.rules.length)out.append(el('div','nb-muted','可只存卡名与游戏原文，稍后再补规则。'));
+  }
+  function change(rebuild=true) {
+    dirty=true;say('尚未保存');
+    if(rebuild) renderRules();
+    preview();
+  }
+  function wrap(label,control,css) {
+    if(!label)return control;
+    const l=el('label',css);
+    l.append(el('span','',label),control);return l;
+  }
+  function pick(obj,field,label,options,css='',onSet) {
+    const s=el('select');
+    for(const [v,t] of Object.entries(options)){
+      const opt=el('option','',t);opt.value=v;s.append(opt);
+    }
+    s.value=obj[field];
+    s.addEventListener('change',()=>{
+      if(onSet)onSet(s.value);
+      else obj[field]=s.value;
+      change();
+    });
+    if(!label)s.setAttribute('aria-label','条件组合方式');
+    return wrap(label,s,css);
+  }
+  function input(obj,field,label,placeholder='',css='',maxLen=60,types=false) {
+    const a=el(field==='notes'?'textarea':'input');
+    if(field!=='notes')a.type='text';
+    a.value=obj[field];a.placeholder=placeholder;a.maxLength=maxLen;
+    if(types)a.setAttribute('list','nbTypes');
+    a.addEventListener('input',()=>{obj[field]=a.value;change(false);});
+    return wrap(label,a,css);
+  }
+  function num(obj,field,label,min=0,placeholder='必填') {
+    const a=el('input');a.type='number';a.inputMode='numeric';a.min=min;a.max=999999999;
+    a.step=1;a.value=obj[field]??'';a.placeholder=placeholder;
+    a.addEventListener('input',()=>{
+      obj[field]=a.validity.badInput?NaN:a.value===''?null:a.valueAsNumber;
+      change(false);
+    });
+    return wrap(label,a,'nb-num');
+  }
+  function rangeFields(row,obj,target=false) {
+    row.append(pick(obj,'scope',target?'加星对象':'统计范围',target?targets:scopes));
+    if(obj.scope==='self')return;
+    if(obj.scope==='nearby')row.append(pick(obj,'direction','相邻判定',directions));
+    else row.append(pick(obj,'includeSelf',target?'加星范围':'统计范围内',include));
+    const {all,...filtered}=filters;
+    const choices=obj.kind==='uniform'?filtered:filters;
+    row.append(pick(obj,'filter','卡片类型',choices));
+    if(typeField(obj)){
+      const single=obj.filter==='type';
+      row.append(input(obj,'type',single?'指定类型':'类型列表（逗号分隔）',single?'按游戏填写':'意志，逻辑','nb-wide',60,true));
+    }
+  }
+  function renderMetric(row,c,set,measure=false) {
+    row.append(pick(c,'kind',measure?'成长依据':'判断项',measure?metrics:kinds,'nb-wide',
+      kind=>set(measure?metric(kind):condition(kind))));
+    if(['near','stat','qualify'].includes(c.kind))row.append(pick(c,'direction','相邻判定',directions));
+    if(c.kind==='qualify'){
+      row.append(pick(c,'mode','同一名角色',attrModes));
+      const tests=box('nb-pred');
+      for(const [i,t] of c.tests.entries()){
+        const test=box('nb-fields',pick(t,'attribute','属性',attributes),pick(t,'op','要求',ops),num(t,'value','属性阈值'));
+        if(c.tests.length>1)test.append(button('移除属性',()=>{c.tests.splice(i,1);change();},'nb-del'));
+        tests.append(test);
+      }
+      if(c.tests.length<9)tests.append(button('＋ 同一人的属性',()=>{c.tests.push(statTest());change();},'nb-mini'));
+      row.append(tests);
+    }
+    if(c.kind==='stat'){
+      const {each,...normal}=aggregates;
+      row.append(pick(c,'attribute','属性',attributes),pick(c,'aggregate','取值方式',measure?aggregates:normal));
+    }
+    if(c.kind==='cards'||c.kind==='uniform')rangeFields(row,c);
+    if(c.kind==='special')row.append(pick(c,'cell','格子类型',cells));
+    if(c.kind==='text')row.append(input(c,'text','未建模条件','保留效果原文','nb-wide',600));
+    if(!measure && Object.hasOwn(metrics,c.kind)){
+      if(c.kind==='cards'||c.kind==='near'){
+        const unit=c.kind==='near'?'人':'张';
+        row.append(box('nb-actions nb-quick',
+          button('有（≥1'+unit+'）',()=>{c.op='gte';c.value=1;change();}),
+          button('没有（＝0）',()=>{c.op='eq';c.value=0;change();})));
+      }
+      row.append(pick(c,'op',c.kind==='qualify'?'达标人数':'比较',ops),num(c,'value','数值'));
+    }
+  }
+  function renderGroup(g,depth=0,remove) {
+    const head=box('nb-row',el('b','','满足'),pick(g,'mode','',modes));
+    if(remove)head.append(button('删除组',remove,'nb-del nb-mini'));
+    const section=box('nb-group',head);
+    g.children.forEach((c,i)=>{
+      const del=()=>{
+        if(c.kind==='group' && c.children.length && !confirm('移除这个组及其条件？'))return;
+        g.children.splice(i,1);change();
+      };
+      if(c.kind==='group'){section.append(renderGroup(c,depth+1,del));return;}
+      const row=box('nb-fields nb-cond');
+      renderMetric(row,c,next=>g.children[i]=next);
+      row.append(button('移除',del,'nb-del'));
+      section.append(row);
+    });
+    const actions=box('nb-actions');
+    function add(c){g.children.push(c);change();}
+    if(g.children.length<20){
+      actions.append(button('＋ 条件',()=>add(condition())));
+      if(depth<2)actions.append(button('＋ 条件组',()=>add(group(condition()))));
+    }
+    if(!g.children.length)actions.append(el('small','','请添加条件或删除空组'));
+    section.append(actions);
+    return section;
+  }
+  function renderRules() {
+    const root=$('nbRules');
+    root.replaceChildren();
+    draft.rules.forEach((r,i)=>{
+      const head=box('nb-title',el('strong','','规则 '+(i+1)));
+      const buttons=box('nb-actions');
+      buttons.append(button(r.when?'设为无条件':'添加触发条件',()=>{
+        if(r.when&&!confirm('清除本条规则的触发条件，改为无条件加星？'))return;
+        r.when=r.when?null:group(condition());change();
+      }),button('复制规则',()=>addRule(copy(r))),button('删除规则',()=>{
+        if(confirm('删除规则 '+(i+1)+'？')){draft.rules.splice(i,1);change();}
+      },'nb-del'));
+      head.append(buttons);
+      const block=box('nb-rule',head);
+      if(r.when)block.append(renderGroup(r.when));
+      else block.append(el('p','nb-muted','无条件触发'));
+      const target=box('nb-fields');
+      rangeFields(target,r.target,true);
+      const a=r.gain;
+      const gain=box('nb-fields',pick(a,'mode','加星方式',gains,'nb-wide',mode=>{
+        r.gain=mode==='fixed'?{mode,stars:a.stars}:{mode,stars:a.stars,by:metric('stat'),step:null,cap:null};
+      }));
+      if(a.mode==='steps'){
+        renderMetric(gain,a.by,c=>a.by=c,true);
+        gain.append(num(a,'step','每满',1),num(a,'start','首次触发值',1,'同每满值'),num(a,'cap','最多触发次数',1,'不限'));
+      }
+      gain.append(num(a,'stars','每次加星 ★',1));
+      block.append(box('nb-effect',el('b','','则'),target,gain));
+      if(a.mode==='steps'&&a.by.kind==='stat'){
+        block.append(el('small','nb-explain',a.by.aggregate==='each'?'各人分别算次数，再合计封顶。':
+          a.by.aggregate==='sum'?'先合计相邻角色属性，再算次数。':'只取相邻角色的'+aggregates[a.by.aggregate]+'算次数。'));
+      }
+      block.append(el('div','nb-line-preview',sentence(r)));
+      root.append(block);
+    });
+  }
+  function addRule(r) {
+    if(draft.rules.length>=50){say('每张卡最多 50 条规则',true);return;}
+    draft.rules.push(r);change();
+    $('nbRules').lastElementChild.scrollIntoView({block:'nearest'});
+  }
+  function renderList() {
+    const root=$('nbList'),key=$('nbFind').value.trim().toLowerCase();
+    root.replaceChildren();
+    $('nbTotal').textContent=cards.length+' 张';
+    $('nbCount').textContent=cards.length;
+    $('nbExport').disabled=!cards.length;
+    $('nbTypes').replaceChildren();
+    for(const t of new Set(cards.map(c=>c.type).filter(Boolean))){
+      const opt=el('option');opt.value=t;$('nbTypes').append(opt);
+    }
+    for(const c of cards){
+      if(key&&![c.name,c.type,c.notes,...c.rules.map(sentence)].join(' ').toLowerCase().includes(key))continue;
+      const b=button('',()=>{if(c.id!==draft.id&&canLeave())edit(copy(c));});
+      b.setAttribute('aria-current',String(c.id===draft.id));
+      b.append(el('b','',c.name),el('small','',[c.type||'未分类',c.baseStars===null?'星数待录':c.baseStars+'★',c.rules.length+' 条规则'].join(' · ')));
+      root.append(b);
+    }
+    if(!root.children.length)root.append(el('div','nb-empty nb-muted',cards.length?'没有匹配的卡片':'还没有卡片，先录入第一张吧'));
+  }
+  function canLeave() {return !dirty||confirm('当前卡片尚未保存，放弃这些修改？');}
+  function edit(next,msg='',scroll=true) {
+    draft=next;dirty=false;
+    const exists=cards.some(c=>c.id===next.id);
+    $('nbHeading').textContent=exists?'编辑卡片':'新增卡片';
+    $('nbCopy').hidden=$('nbDelete').hidden=!exists;
+    $('nbBasics').replaceChildren(box('nb-fields',
+      input(draft,'name','卡片名称 *','输入游戏内卡名','nb-wide',90),
+      input(draft,'type','卡片类型','输入或选择','',60,true),
+      num(draft,'baseStars','初始星数 ★',0,'待定'),
+      input(draft,'notes','游戏原文 / 备注','可先粘贴完整描述，未知机制留在这里。','nb-full',3000)));
+    say(msg);renderList();renderRules();preview();
+    if(scroll)editor.scrollIntoView({block:'start'});
+  }
+  editor.addEventListener('submit',event=>{
+    event.preventDefault();
+    draft.name=draft.name.trim();draft.type=draft.type.trim();
+    if(!draft.name){say('请填写卡片名称',true);return;}
+    if(editor.querySelector('input:invalid')){say('请检查星数、触发次数和条件数值，仅能填写范围内的整数',true);return;}
+    try { validate(draft); } catch(e){say(e.message,true);return;}
+    const updated=cards.slice(),index=updated.findIndex(c=>c.id===draft.id);
+    if(index<0)updated.unshift(copy(draft));else updated[index]=copy(draft);
+    if(!commit(updated))return;
+    $('nbFind').value='';
+    edit(copy(draft),volatile?'已暂存，请导出备份':'已保存到本机');
+  });
+  $('nbDelete').onclick=()=>{
+    if(confirm('删除「'+cards.find(c=>c.id===draft.id).name+'」及其全部规则？') &&
+       commit(cards.filter(c=>c.id!==draft.id)))edit(blank(),'已删除');
+  };
+  $('nbCopy').onclick=()=>{
+    if(dirty && !confirm('将当前编辑内容复制为一张新卡，原卡保留上次保存的内容。继续？'))return;
+    const next=copy(draft);
+    next.id=uid();next.name=next.name.slice(0,85)+' 副本';
+    edit(next);change(false);
+  };
+  $('nbNew').onclick=()=>{if(canLeave())edit(blank());};
+  $('nbFind').oninput=renderList;
+  for(const [key,label] of Object.entries(templateNames)){
+    $('nbTemplates').append(button('＋ '+label,()=>addRule(newRule(key))));
+  }
+  // 单卡与整库使用同一个 v2 包装，支持直接导回。编辑中的草稿无需先写入卡库。
+  function downloadCards(list, prefix) {
+    const blob=new Blob([encode(list)],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const link=el('a');
+    link.href=url;
+    link.download=prefix+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+    document.body.append(link);
+    try { link.click(); }
+    finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000); }
+  }
+  $('nbExport').onclick=()=>{
+    if(dirty&&!confirm('将导出全部已保存卡片，不含尚未保存的改动。继续导出？'))return;
+    downloadCards(cards,'VCircle_cards');
+  };
+  $('nbExportOne').onclick=()=>{
+    const current={...draft,name:draft.name.trim(),type:draft.type.trim()};
+    if(!current.name){say('请先填写要导出的卡片名称',true);return;}
+    if(editor.querySelector('input:invalid')){say('请检查星数、触发次数和条件数值',true);return;}
+    try { validate(current); } catch(e){say(e.message,true);return;}
+    const tag=Array.from(current.name).slice(0,36).join('').replace(/[^a-zA-Z0-9_〇一-鿿-]/gu,'_');
+    downloadCards([current],'VCircle_card_'+tag);
+    say(dirty?'已请求导出本卡，当前修改尚未保存':'已请求导出本卡');
+  };
+  $('nbImport').onclick=()=>$('nbFile').click();
+  $('nbFile').onchange=async event=>{
+    const file=event.target.files[0];event.target.value='';
+    if(!file)return;
+    try {
+      check(file.size<=16*1024*1024,'导入文件须小于 16 MB');
+      const data=decode(await file.text());
+      const updated=cards.slice(),seen=new Set(cards.map(c=>c.id));
+      const fingerprint=c=>JSON.stringify([c.name,c.type,c.baseStars,c.notes,c.rules]);
+      const known=new Set(cards.map(fingerprint));
+      let added=0;
+      for(const c of data){
+        const key=fingerprint(c);
+        // 相同内容、不同编号可能是玩家持有的两张同卡，备份往返要保留份数。
+        if(seen.has(c.id) && known.has(key))continue;
+        if(seen.has(c.id))c.id=uid();
+        known.add(key);seen.add(c.id);updated.push(c);added++;
+      }
+      if(!added){alert('没有需要新增的卡片。');return;}
+      if(!confirm('新增 '+added+' 张，跳过重复记录 '+(data.length-added)+' 张。同名但内容不同的卡片会分别保留。继续导入？'))return;
+      if(!commit(updated))return;
+      $('nbFind').value='';renderList();
+      alert('已导入 '+added+' 张卡片。'+(volatile?'临时存储中，请重新导出。':''));
+    } catch(e){alert('导入失败，卡库未变更。'+(e instanceof SyntaxError?'请检查 JSON 文件。':e.message));}
+  };
+  window.addEventListener('beforeunload',event=>{
+    if(dirty || (volatile && cards.length)) {event.preventDefault();event.returnValue='';}
+  });
+  let boardY=0;
+  $('nbOpen').onclick=()=>{
+    boardY=window.scrollY;
+    $('notebook').hidden=false;document.body.classList.add('nb-active');window.scrollTo(0,0);
+    $('nbBack').focus({preventScroll:true});
+  };
+  $('nbBack').onclick=()=>{
+    $('notebook').hidden=true;document.body.classList.remove('nb-active');
+    window.dispatchEvent(new Event('resize'));window.scrollTo(0,boardY);
+    $('nbOpen').focus({preventScroll:true});
+  };
+  // 本卡是唯一的规则来源。每条规则读取同一份场景，不把星数带回判断条件。
+  function trialEval(card, scene) {
+    const S = scene.source, bonus = Array(36).fill(0);
+    const rows = [...scene.cards.filter(x=>x.pos!==S),{pos:S,type:card.type}];
+    const norm = x=>String(x??'').trim();
+    const compare = (x,op,y)=>({gte:x>=y,eq:x===y,lte:x<=y,gt:x>y,lt:x<y,ne:x!==y})[op];
+    const missing = message=>{ throw new Error(message); };
+    function adjacent(p,d) {
+      const dr=Math.abs(Math.floor(p/6)-Math.floor(S/6)),dc=Math.abs(p%6-S%6);
+      const eight=d==='eight'||(d==='inherit'&&scene.adj===8);
+      return eight ? Math.max(dr,dc)===1 : dr+dc===1;
+    }
+    function near(o) {
+      // 角色占 2×2。无论接触多少格，同一名角色只统计一次。
+      return scene.roles.filter(r=>[0,1,6,7].some(k=>adjacent(r.pos+k,o.direction)));
+    }
+    function area(o) {
+      return rows.filter(({pos:p})=>{
+        if(o.scope==='self')return p===S;
+        if(o.scope==='nearby')return adjacent(p,o.direction);
+        if(o.includeSelf==='no' && p===S)return false;
+        const row=Math.floor(p/6)===Math.floor(S/6),col=p%6===S%6;
+        switch(o.scope){
+          case 'row':return row;
+          case 'column':return col;
+          case 'cross':return row||col;
+          case 'board':return true;
+          case 'diagonal':return Math.abs(p%6-S%6)===Math.abs(Math.floor(p/6)-Math.floor(S/6));
+          default:return false;
+        }
+      });
+    }
+    function match(o,x) {
+      if(o.scope==='self'||o.filter==='all')return true;
+      if(!norm(x.type))missing('范围内有卡片未填写类型');
+      if(o.filter==='same'||o.filter==='other'){
+        if(!norm(card.type))missing('请先填写本卡类型');
+        return (norm(x.type)===norm(card.type))===(o.filter==='same');
+      }
+      const t=norm(x.type);
+      if(o.filter==='type')return t===norm(o.type);
+      const found=o.type.split(/[,，、]/).map(norm).includes(t);
+      return o.filter==='oneOf'?found:!found;
+    }
+    const selected=o=>area(o).filter(x=>match(o,x));
+    const read=(r,attr)=>{
+      if(!Number.isFinite(r[attr]))missing('请补全角色属性');
+      return r[attr];
+    };
+    // 始终返回一列数。分别计算时每名角色保留一个数值，其余情况先汇总。
+    function measure(o) {
+      if(o.kind==='cards')return [selected(o).length];
+      if(o.kind==='roles')return [scene.roles.length];
+      const touching=near(o);
+      if(o.kind==='near')return [touching.length];
+      if(o.kind==='qualify'){
+        return [touching.filter(r=>{
+          const tests=o.tests.map(t=>compare(read(r,t.attribute),t.op,t.value));
+          return o.mode==='all'?tests.every(Boolean):tests.some(Boolean);
+        }).length];
+      }
+      if(o.kind!=='stat')missing('未知的计量方式');
+      const vals=touching.map(r=>read(r,o.attribute));
+      if(!vals.length || o.aggregate==='each')return vals;
+      if(o.aggregate==='max')return [Math.max(...vals)];
+      if(o.aggregate==='min')return [Math.min(...vals)];
+      return [vals.reduce((a,b)=>a+b,0)];
+    }
+    // 三值逻辑。已知为真的“或”与已知为假的“且”不受未识别原文干扰。
+    const symbols={gte:'≥',eq:'＝',lte:'≤',gt:'＞',lt:'＜',ne:'≠'};
+    function judge(c,log) {
+      if(!c)return true;
+      if(c.kind==='text'){log.push('原文待确认');return null;}
+      if(c.kind==='group'){
+        const checks=c.children.map(x=>{try{return judge(x,log);}catch(e){log.push(e.message);return null;}});
+        const yes=checks.filter(v=>v===true).length, unknown=checks.includes(null);
+        if(c.mode==='all')return checks.includes(false)?false:unknown?null:true;
+        if(c.mode==='none')return yes?false:unknown?null:true;
+        if(c.mode==='one')return yes>1?false:unknown?null:yes===1;
+        return yes?true:unknown?null:false;
+      }
+      if(c.kind==='special'){
+        const ok=!!scene.special===(c.cell==='special');
+        log.push((ok?'✓ ':'× ')+(scene.special?'特殊格':'普通格'));
+        return ok;
+      }
+      if(c.kind==='uniform'){
+        const list=area(c);
+        const count=list.filter(x=>match(c,x)).length,ok=list.length>0 && count===list.length;
+        log.push((ok?'✓ ':'× ')+'符合类型 '+count+' / '+list.length+' 张');
+        return ok;
+      }
+      const vals=measure(c);
+      if(!vals.length){log.push('× 没有相邻角色');return false;}
+      const ok=compare(vals[0],c.op,c.value);
+      const stats={logic:'逻辑',will:'意志',perception:'感知'};
+      const statName=stats[c.attribute]+({sum:'合计',max:'最高值',min:'最低值'}[c.aggregate]||'');
+      const label={near:'相邻人数',roles:'上场人数',cards:'符合的卡数',qualify:'达标人数',stat:statName}[c.kind];
+      log.push((ok?'✓ ':'× ')+label+' '+vals[0]+'（要求 '+symbols[c.op]+c.value+'）');
+      return ok;
+    }
+    function result(rule,log){
+      const skipped=(state,reason)=>({state,count:0,targets:[],stars:0,reason});
+      try{
+        const passed=judge(rule.when,log);
+        if(passed===null)return skipped('unknown','原文或缺失的类型、属性暂无法判定');
+        if(!passed)return skipped('miss','触发条件未满足');
+        const a=rule.gain;
+        let count=1, reason='固定加星';
+        if(a.mode==='steps'){
+          const vals=measure(a.by);
+          const start=a.start??a.step;
+          const parts=vals.map(x=>x<start?0:1+Math.floor((x-start)/a.step));
+          const total=parts.reduce((a,b)=>a+b,0);
+          count=Math.min(total,a.cap??Infinity);
+          reason=vals.length?vals.join('、')+' → '+parts.join(' + ')+' 次':'没有相邻角色';
+          if(count<total)reason+='，封顶 '+count+' 次';
+          if(!count)return skipped('miss',reason);
+        }
+        const targets=selected(rule.target).map(x=>x.pos);
+        if(!targets.length)return skipped('miss','条件满足，范围内没有符合要求的卡片');
+        const stars=count*a.stars;
+        if(!Number.isSafeInteger(stars)||targets.some(i=>!Number.isSafeInteger(bonus[i]+stars)))missing('数值过大，无法准确试算');
+        targets.forEach(i=>bonus[i]+=stars);
+        return {state:'hit',count,targets,stars,reason};
+      }catch(e){return skipped('unknown',e.message);}
+    }
+    const results=card.rules.map(rule=>{
+      const checks=[];
+      return {...result(rule,checks),checks};
+    });
+    return {results,bonus};
+  }
+
+  // 试算棋盘只持有临时场景，既不写入卡库，也不修改求解器的棋盘。
+  const refreshTrial = (function () {
+    const panel=$('nbTrial'), body=$('nbTrialBody');
+    const empty=()=>({source:14,adj:4,special:false,roles:[],cards:[]});
+    const brushes={role:'放角色',card:'放其他卡',move:'移动本卡',erase:'擦除'};
+    const hints={role:'点选角色的左上角，占用 2×2 格。',card:'填写类型，再点空格放卡，点其他卡可改类型。',move:'点一个空格，把本卡移到该位置。',erase:'点角色任意一格或其他卡即可移除。'};
+    const scene=empty(),tools=box('nb-actions'), grid=box('nt-grid'), stats=box('nt-stats'), out=box('nt-out');
+    const hint=el('small'), type=el('input'), adj=el('select'), special=el('input');
+    let mode='role';
+    type.placeholder='临时卡片类型';type.maxLength=60;type.setAttribute('list','nbTypes');
+    type.setAttribute('aria-label','临时卡片类型');
+    special.type='checkbox';
+    const label=el('label');label.append(special,'本卡在特殊格');
+    for(const [v,t] of [[4,'四向相邻'],[8,'八向相邻']]){
+      const option=el('option','',t);option.value=v;adj.append(option);
+    }
+    adj.setAttribute('aria-label','试算棋盘默认相邻判定');
+    adj.onchange=()=>{scene.adj=Number(adj.value);redraw();};
+    special.onchange=()=>{scene.special=special.checked;redraw();};
+    const warn=text=>{hint.textContent=text;hint.classList.add('nt-warn');};
+    function choose(key) {
+      mode=key;hint.classList.remove('nt-warn');hint.textContent=hints[key];type.hidden=key!=='card';
+      for(const b of tools.children)b.setAttribute('aria-pressed',String(b.dataset.brush===key));
+    }
+    for(const [key,title] of Object.entries(brushes)){
+      const b=button(title,()=>choose(key));b.dataset.brush=key;tools.append(b);
+    }
+    const reset=button('重置试算',()=>{
+      Object.assign(scene,empty());type.value='';adj.value='4';special.checked=false;
+      choose('role');renderStats();redraw();
+    });
+    const point=(i)=>'第'+(1+Math.floor(i/6))+'行第'+(1+i%6)+'列';
+    const block=i=>[i,i+1,i+6,i+7];
+    const roleAt=i=>scene.roles.findIndex(r=>block(r.pos).includes(i));
+    const cardAt=i=>scene.cards.find(c=>c.pos===i);
+    const free=i=>i!==scene.source && !cardAt(i) && roleAt(i)<0;
+    function place(i){
+      choose(mode);
+      if(i===scene.source)return warn('这里是本卡，可用「移动本卡」换位置。');
+      if(mode==='role'){
+        if(scene.roles.length>=3)return warn('最多放三名角色，可先擦除一名。');
+        if(i>=30||i%6===5||!block(i).every(free))return warn('请选能向右、向下扩展的空白 2×2 区域。');
+        scene.roles.push({pos:i,will:0,logic:0,perception:0});
+        renderStats();
+      }else if(mode==='erase'){
+        const index=roleAt(i);
+        if(index>=0){scene.roles.splice(index,1);renderStats();}
+        else scene.cards=scene.cards.filter(c=>c.pos!==i);
+      }else if(mode==='move'){
+        if(!free(i))return warn('请先清空目标格。');
+        scene.source=i;
+      }else{
+        if(roleAt(i)>=0)return warn('此处已放置角色。');
+        const value=type.value.trim();if(!value){type.focus();return warn('请先填写临时卡片类型。');}
+        const c=cardAt(i);if(c)c.type=value;else scene.cards.push({pos:i,type:value});
+      }
+      redraw();
+    }
+    function renderStats(){
+      stats.replaceChildren();
+      if(!scene.roles.length){stats.append(el('small','','放置角色后可修改意志、逻辑和感知。'));return;}
+      const header=box('nt-line',el('small','','角色'));
+      for(const name of ['意志','逻辑','感知'])header.append(el('small','',name));
+      stats.append(header);
+      scene.roles.forEach((r,i)=>{
+        const id='ABC'[i], line=box('nt-line',el('b','nt-r'+i,id));
+        for(const [key,title] of [['will','意志'],['logic','逻辑'],['perception','感知']]){
+          const input=el('input');input.inputMode='numeric';input.maxLength=9;
+          input.value=Number.isFinite(r[key])?r[key]:'';
+          input.setAttribute('aria-label','角色 '+id+' 的'+title);
+          input.onfocus=()=>input.select();
+          input.oninput=()=>{
+            r[key]=/^\d+$/.test(input.value.trim())?Number(input.value):NaN;
+            input.setAttribute('aria-invalid',String(!Number.isFinite(r[key])));redraw();
+          };
+          line.append(input);
+        }
+        stats.append(line);
+      });
+    }
+    const squares=Array.from({length:36},(_,i)=>button('',()=>place(i),'nt-square'));
+    grid.append(...squares);
+    function redraw(){
+      if(!panel.open)return;
+      out.replaceChildren();
+      let run=null;
+      try {
+        if(!draft.rules.length)throw Error('请先为当前卡片添加规则。');
+        if(scene.roles.some(r=>![r.will,r.logic,r.perception].every(Number.isSafeInteger)))throw Error('角色属性请填写非负整数。');
+        const current={...draft,name:draft.name.trim()||'本卡',type:draft.type.trim()};
+        validate(current);
+        run=trialEval(current,scene);
+      } catch(e){ out.append(el('small','nt-warn',e.message)); }
+      squares.forEach((sq,i)=>{
+        const role=roleAt(i),card=cardAt(i),source=i===scene.source,bonus=run?.bonus[i]||0;
+        const name=source?'本卡':role>=0?'ABC'[role]:card?.type||'';
+        sq.className='nt-square'+(source?' nt-self':role>=0?' nt-r'+role:card?' nt-card':'')+(bonus?' nt-plus':'');
+        sq.replaceChildren(el('span','',name));
+        if(bonus)sq.append(el('b','','+'+bonus));
+        sq.title=point(i)+' · '+(name||'空格')+(bonus?' +'+bonus+'★':'');
+        sq.setAttribute('aria-label',sq.title);
+      });
+      if(!run)return;
+      const incomplete=run.results.some(r=>r.state==='unknown');
+      const self=run.bonus[scene.source], total=run.bonus.reduce((n,x)=>n+x,0);
+      out.append(el('b','',(incomplete?'已知效果 · ':'')+'本卡 +'+self+'★　全盘合计 +'+total+'★'));
+      run.results.forEach((r,i)=>{
+        const state={hit:'触发',miss:'未触发',unknown:'待确认'}[r.state];
+        const note=r.state==='hit'?' · '+r.count+' 次 · '+r.targets.length+' 张各 +'+r.stars+'★':'';
+        const line=el('div','nt-result nt-'+r.state,'规则 '+(i+1)+' · '+state+note+(r.reason?' · '+r.reason:''));
+        if(r.checks.length)line.append(el('small','',r.checks.join('　')));
+        out.append(line);
+      });
+    }
+    body.onkeydown=e=>{if(e.key==='Enter' && e.target.tagName==='INPUT')e.preventDefault();};
+    out.setAttribute('aria-live','polite');
+    body.append(el('p','nb-muted','仅试算本卡发出的加星，绿色数字为各卡所得。试算布局不会保存，也不影响主棋盘。'),
+      box('nt-options',adj,label,reset),box('nt-layout',grid,box('nt-side',tools,type,hint,stats)),out);
+    choose('role');renderStats();panel.addEventListener('toggle',redraw);
+    return redraw;
+  })();
+
+  edit(draft,'',false);
 })();
 </script>
 </body>
